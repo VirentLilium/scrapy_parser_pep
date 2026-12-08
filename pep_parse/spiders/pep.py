@@ -1,10 +1,29 @@
+"""Паук для сбора информации о документах PEP."""
+
+from collections.abc import Iterator
+
 import scrapy
+from scrapy.http import Request, Response
+
+from pep_parse.items import PepParseItem
 
 
 class PepSpider(scrapy.Spider):
-    name = "pep"
-    allowed_domains = ["peps.python.org"]
-    start_urls = ["https://peps.python.org"]
+    """Класс собирает сведения о PEP с официального сайта Python."""
 
-    def parse(self, response):
-        pass
+    name = 'pep'
+    allowed_domains = ['peps.python.org']
+    start_urls = ['https://peps.python.org/']
+
+    def parse(self, response: Response) -> Iterator[Request]:
+        """Собирает ссылки на PEP и отправляет запросы на их страницы."""
+        pep_links = response.css('table a[href*="pep-"]::attr(href)').getall()
+
+        for pep_link in pep_links:
+            yield response.follow(
+                pep_link,
+                callback=self.parse_pep,
+            )
+
+    def parse_pep(self, response: Response) -> Iterator[PepParseItem]:
+        """Извлекает номер, название и статус PEP со страницы документа."""
