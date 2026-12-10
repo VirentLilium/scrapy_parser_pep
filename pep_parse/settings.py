@@ -27,11 +27,7 @@ FEED_MODE = 'create'
 FEEDS = {
     'results/pep_%(time)s.csv': {
         'format': 'csv',
-        'fields': {
-            'number': 'Номер',
-            'name': 'Название',
-            'status': 'Статус',
-        },
+        'fields': ['number', 'name', 'status'],
         'encoding': 'utf-8',
         'mode': 'overwrite',
     },
