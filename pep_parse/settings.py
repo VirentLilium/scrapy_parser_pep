@@ -12,8 +12,6 @@ ADDONS = {}
 
 # Ограничения запросов к сайту.
 ROBOTSTXT_OBEY = True
-CONCURRENT_REQUESTS_PER_DOMAIN = 1
-DOWNLOAD_DELAY = 1
 
 # Обработка собранных данных.
 ITEM_PIPELINES = {
