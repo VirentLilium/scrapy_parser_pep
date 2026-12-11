@@ -1,40 +1,41 @@
 """Подсчёт статистики статусов документов PEP."""
 
 import csv
+from collections import defaultdict
 from datetime import datetime
-from pathlib import Path
+
+from pep_parse.constants import RESULTS_DIR
 
 
 class PepParsePipeline:
     """Собирает статистику PEP по статусам и сохраняет её в CSV."""
 
+    def __init__(self):
+        """Инициализирует директорию для результатов."""
+        RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
     def open_spider(self, spider):
         """Инициализирует счётчики статусов."""
-        feeds = spider.crawler.settings.getdict('FEEDS')
-        feed_path = next(iter(feeds))
-        self.results_dir = Path(feed_path).parent
-
-        self.results_dir.mkdir(parents=True, exist_ok=True)
-        self.statuses = {}
+        self.status_count = defaultdict(int)
 
     def process_item(self, item, spider):
         """Учитывает статус очередного PEP."""
         status = item['status']
-        self.statuses[status] = self.statuses.get(status, 0) + 1
+        self.status_count[status] += 1
         return item
 
     def close_spider(self, spider):
         """Сохраняет сводку по статусам после завершения парсинга."""
         timestamp = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
-        filename = self.results_dir / f'status_summary_{timestamp}.csv'
+        filename = RESULTS_DIR / f'status_summary_{timestamp}.csv'
+        total = sum(self.status_count.values())
 
-        total = sum(self.statuses.values())
+        rows = (
+            ('Статус', 'Количество'),
+            *self.status_count.items(),
+            ('Total', total),
+        )
 
         with open(filename, 'w', encoding='utf-8', newline='') as file:
-            writer = csv.writer(file)
-            writer.writerow(['Статус', 'Количество'])
-
-            for status, count in self.statuses.items():
-                writer.writerow([status, count])
-
-            writer.writerow(['Total', total])
+            writer = csv.writer(file, dialect=csv.excel)
+            writer.writerows(rows)

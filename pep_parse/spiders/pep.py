@@ -7,13 +7,15 @@ from scrapy.http import Request, Response
 
 from pep_parse.items import PepParseItem
 
+PEP_DOMAIN = 'peps.python.org'
+
 
 class PepSpider(scrapy.Spider):
     """Класс собирает сведения о PEP с официального сайта Python."""
 
     name = 'pep'
-    allowed_domains = ['peps.python.org']
-    start_urls = ['https://peps.python.org/']
+    allowed_domains = [PEP_DOMAIN]
+    start_urls = [f'https://{PEP_DOMAIN}/']
 
     def parse(self, response: Response) -> Iterator[Request]:
         """Собирает ссылки на PEP и отправляет запросы на их страницы."""
