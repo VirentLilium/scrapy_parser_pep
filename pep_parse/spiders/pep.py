@@ -19,7 +19,9 @@ class PepSpider(scrapy.Spider):
 
     def parse(self, response: Response) -> Iterator[Request]:
         """Собирает ссылки на PEP и отправляет запросы на их страницы."""
-        pep_links = response.css('table a[href*="pep-"]::attr(href)').getall()
+        pep_links = response.css(
+            'section#index-by-category a.pep::attr(href)'
+        ).getall()
 
         for pep_link in pep_links:
             yield response.follow(
@@ -32,7 +34,13 @@ class PepSpider(scrapy.Spider):
         title = response.css('h1.page-title::text').get().strip()
         number = int(title.split()[1])
         name = title.split(' – ')[-1]
-        status = response.css('dt:contains("Status") + dd ::text').getall()
+
+        status = response.xpath(
+            '//dt[normalize-space(.)="Status"]'
+            '/following-sibling::dd[1]'
+            '//text()'
+        ).getall()
+
         status = ''.join(status).strip()
 
         yield PepParseItem(number=number, name=name, status=status)
