@@ -31,16 +31,17 @@ class PepSpider(scrapy.Spider):
 
     def parse_pep(self, response: Response) -> Iterator[PepParseItem]:
         """Извлекает номер, название и статус PEP со страницы документа."""
-        title = response.css('h1.page-title::text').get().strip()
+        title = response.css('h1.page-title').xpath('string(.)').get().strip()
         number = int(title.split()[1])
-        name = title.split(' – ')[-1]
+        name = title.split(' – ', 1)[-1]
 
-        status = response.xpath(
-            '//dt[normalize-space(.)="Status"]'
-            '/following-sibling::dd[1]'
-            '//text()'
-        ).getall()
-
-        status = ''.join(status).strip()
+        status = (
+            response.xpath(
+                '//dt[normalize-space(.)="Status:"]/following-sibling::dd[1]'
+            )
+            .xpath('string(.)')
+            .get(default='')
+            .strip()
+        )
 
         yield PepParseItem(number=number, name=name, status=status)
