@@ -11,6 +11,9 @@ SPIDER_MODULES = (NEWSPIDER_MODULE,)
 # Ограничения запросов к сайту.
 ROBOTSTXT_OBEY = True
 
+# Настройки разрешения DNS-имён.
+DNS_RESOLVER = 'scrapy.resolver.CachingHostnameResolver'
+
 # Обработка собранных данных.
 ITEM_PIPELINES = {
     f'{BOT_NAME}.pipelines.PepParsePipeline': 300,
